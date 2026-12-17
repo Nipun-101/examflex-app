@@ -89,7 +89,10 @@ describe("MistakeNcertCard", () => {
     expect(within(dialog).queryByText(/\.pdf|Source:/)).not.toBeInTheDocument();
     expect(within(dialog).queryByText(/of 3/)).not.toBeInTheDocument();
 
-    const text = await within(dialog).findByTestId("mathpix-markdown");
+    const [text, caption] = await within(dialog).findAllByTestId(
+      "mathpix-markdown",
+    );
+    expect(caption.textContent).toBe("Chromate ion");
     expect(text.textContent).toContain("Dichromate intro.");
     expect(text.textContent).not.toContain("<figure>");
 
