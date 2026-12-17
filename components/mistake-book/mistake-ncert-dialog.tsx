@@ -149,7 +149,7 @@ export function MistakeNcertDialog({
                   />
                   {figure.caption ? (
                     <figcaption className="text-center text-xs text-study-muted-soft">
-                      {figure.caption}
+                      <MathText text={figure.caption} />
                     </figcaption>
                   ) : null}
                 </figure>
