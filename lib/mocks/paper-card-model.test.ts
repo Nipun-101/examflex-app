@@ -199,3 +199,12 @@ describe("sprintTestToCard", () => {
     );
   });
 });
+
+describe("archived papers", () => {
+  it("carries isArchived onto the card only when set", () => {
+    expect(chapterPaperToCard({ ...chapter, isArchived: true }).isArchived).toBe(
+      true
+    );
+    expect(chapterPaperToCard(chapter)).not.toHaveProperty("isArchived");
+  });
+});

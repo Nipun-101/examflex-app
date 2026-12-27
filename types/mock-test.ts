@@ -67,6 +67,8 @@ export interface PaperListItemBase extends PaperAccessFields {
   createdAt: string;
   updatedAt: string;
   attemptSummary?: AttemptSummary;
+  /** Archived by an admin: past attempts stay, no new attempt can start. */
+  isArchived?: boolean;
 }
 
 export interface ApiPaperExamRef {

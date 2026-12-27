@@ -95,3 +95,17 @@ describe("stale attempt errors", () => {
     expect(finishedAttemptLaunchError("SUBMITTED").code).toBe("ATTEMPT_CLOSED");
   });
 });
+
+describe("archived paper", () => {
+  it("explains the refusal and marks the list as stale", () => {
+    const error = toLaunchError(
+      { ok: false, status: 409, message: "Archived", code: "PAPER_ARCHIVED" },
+      "p1"
+    );
+    expect(error).toEqual({
+      message: "This test has been archived, so new attempts are closed.",
+      code: "PAPER_ARCHIVED",
+    });
+    expect(isStaleAttemptError(error)).toBe(true);
+  });
+});

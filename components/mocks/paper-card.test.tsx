@@ -250,3 +250,64 @@ describe("PaperCard", () => {
     expect(screen.getByRole("button", { name: "Start" })).toBeDisabled();
   });
 });
+
+describe("PaperCard archived", () => {
+  const completed: PaperCardData = {
+    ...base,
+    isArchived: true,
+    status: "completed",
+    userAttemptAction: "RETAKE",
+    attemptCount: 1,
+    lastAttemptId: "a1",
+  };
+
+  it("offers only Review on a finished paper", () => {
+    render(<PaperCard paper={completed} />);
+    expect(screen.getByText("Archived")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Review" })).toHaveAttribute(
+      "href",
+      "/mocks/attempt/a1/result"
+    );
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("never offers plans or a lock when access is denied", () => {
+    render(<PaperCard paper={{ ...completed, access: denied }} />);
+    expect(screen.queryByText("View plans")).not.toBeInTheDocument();
+    expect(screen.queryByText("Locked")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Review" })).toBeInTheDocument();
+  });
+
+  it("still resumes a running attempt", async () => {
+    const user = userEvent.setup();
+    const onLaunch = vi.fn();
+    render(
+      <PaperCard
+        paper={{
+          ...base,
+          isArchived: true,
+          status: "in_progress",
+          userAttemptAction: "RESUME",
+          resumeAttemptId: "a1",
+          access: denied,
+        }}
+        onLaunch={onLaunch}
+      />
+    );
+    await user.click(screen.getByRole("button", { name: "Resume →" }));
+    expect(onLaunch).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["new", { ...base, isArchived: true }],
+    ["new and denied", { ...base, isArchived: true, access: denied }],
+    ["completed without a result", { ...completed, lastAttemptId: "" }],
+  ])("explains a %s paper with no action", (_name, paper) => {
+    render(<PaperCard paper={paper} />);
+    expect(
+      screen.getByText("This test is archived. New attempts are closed.")
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Review" })).not.toBeInTheDocument();
+  });
+});

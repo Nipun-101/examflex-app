@@ -10,6 +10,7 @@ export const ATTEMPT_EXPIRED = "ATTEMPT_EXPIRED";
 export const ATTEMPT_CLOSED = "ATTEMPT_CLOSED";
 export const ATTEMPT_ALREADY_ACTIVE = "ATTEMPT_ALREADY_ACTIVE";
 export const RETAKE_NOT_ALLOWED = "RETAKE_NOT_ALLOWED";
+export const PAPER_ARCHIVED = "PAPER_ARCHIVED";
 
 const STALE_ATTEMPT_COPY: Record<string, string> = {
   [ATTEMPT_EXPIRED]:
@@ -18,6 +19,8 @@ const STALE_ATTEMPT_COPY: Record<string, string> = {
     "This attempt was already submitted. Review it or start a fresh attempt.",
   [ATTEMPT_ALREADY_ACTIVE]:
     "You already have this test in progress. Resume it to carry on.",
+  [PAPER_ARCHIVED]:
+    "This test has been archived, so new attempts are closed.",
 };
 
 /**
@@ -29,6 +32,7 @@ const STALE_ATTEMPT_CODES = new Set([
   ATTEMPT_CLOSED,
   ATTEMPT_ALREADY_ACTIVE,
   RETAKE_NOT_ALLOWED,
+  PAPER_ARCHIVED,
 ]);
 
 export function isStaleAttemptError(error: { code?: string } | null): boolean {
