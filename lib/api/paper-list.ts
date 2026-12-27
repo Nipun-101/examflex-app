@@ -172,6 +172,7 @@ export function parsePaperListBase(
     ...optionalField("userAttemptAction", action),
     ...optionalField("resumeAttemptId", readString(value.resumeAttemptId)),
     ...optionalField("attemptSummary", parseAttemptSummary(value.attemptSummary)),
+    ...(value.isArchived === true ? { isArchived: true } : {}),
   };
 }
 

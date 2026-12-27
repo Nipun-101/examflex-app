@@ -39,6 +39,8 @@ export type PaperCardData = PaperAccessFields & {
   lastTimeTakenSeconds?: number;
   lastIncorrectAnswers?: number;
   mistakeBookRemaining?: number;
+  /** Only Resume and Review are offered. */
+  isArchived?: boolean;
 };
 
 export const UNTITLED_PAPER = "Untitled paper";
@@ -141,6 +143,7 @@ function toCardData(
     negativeMarking: paper.negativeMarking,
     allowRetake: paper.allowRetake,
     status: resolvePaperCardStatus(paper),
+    ...(paper.isArchived ? { isArchived: true } : {}),
   };
 }
 

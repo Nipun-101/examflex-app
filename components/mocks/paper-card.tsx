@@ -250,7 +250,11 @@ export function PaperCard({
 }: PaperCardProps) {
   const cardAction = resolvePaperCardAction(paper);
   const reviewAction = resolvePaperCardReviewAction(paper);
-  const blocked = isStartBlocked(paper);
+  // An archived paper is never "locked": plans cannot bring a new attempt back.
+  const isArchived = paper.isArchived === true;
+  const blocked = !isArchived && isStartBlocked(paper);
+  const canResume =
+    cardAction.kind === "attempt" && cardAction.action === "RESUME";
   const theme = paperSubjectTheme(paper.subjectName);
   const icon = resolvePaperCardIcon({
     kind: paper.kind,
@@ -258,13 +262,15 @@ export function PaperCard({
     topicName: paper.topicName,
   });
   const showRetry =
+    !isArchived &&
     paper.status === "completed" &&
     paper.allowRetake !== false &&
     cardAction.kind === "attempt";
   const showReviewOnly =
     paper.status === "completed" &&
-    paper.allowRetake === false &&
+    (isArchived || paper.allowRetake === false) &&
     reviewAction !== null;
+  const showArchivedNotice = isArchived && !canResume && reviewAction === null;
 
   function handlePrimary() {
     if (cardAction.kind === "view-plans") {
@@ -293,6 +299,11 @@ export function PaperCard({
               <span className="inline-flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-bold tracking-[0.08em] text-study-muted-soft uppercase">
                 <Lock className="h-3 w-3" aria-hidden />
                 Locked
+              </span>
+            ) : null}
+            {isArchived ? (
+              <span className="rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-bold tracking-[0.08em] text-study-muted-soft uppercase">
+                Archived
               </span>
             ) : null}
             <StatusBadge status={paper.status} />
@@ -344,7 +355,11 @@ export function PaperCard({
 
           <div className="mt-5 flex flex-col gap-2.5">
             <div className="flex flex-col gap-2.5 sm:flex-row">
-            {cardAction.kind === "view-plans" ? (
+            {showArchivedNotice ? (
+              <p className="w-full text-center text-sm text-study-muted-soft">
+                This test is archived. New attempts are closed.
+              </p>
+            ) : !isArchived && cardAction.kind === "view-plans" ? (
               <StudyButton
                 variant="solid"
                 className={CTA_CLASS}
@@ -386,7 +401,8 @@ export function PaperCard({
                   </StudyControlLink>
                 ) : null}
               </>
-            ) : paper.status === "in_progress" ? (
+            ) : paper.status === "in_progress" &&
+              cardAction.kind === "attempt" ? (
               <>
                 <StudyButton
                   variant="solid"
@@ -406,7 +422,7 @@ export function PaperCard({
                   </StudyControlLink>
                 ) : null}
               </>
-            ) : (
+            ) : cardAction.kind === "attempt" ? (
               <StudyButton
                 variant="solid"
                 className={CTA_CLASS}
@@ -422,7 +438,7 @@ export function PaperCard({
                   </span>
                 )}
               </StudyButton>
-            )}
+            ) : null}
             </div>
             {reviewAction ? (
               <p className="text-center text-xs text-study-muted-soft sm:text-left">

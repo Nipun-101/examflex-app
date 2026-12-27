@@ -247,3 +247,16 @@ describe("parsePaginatedList", () => {
     ).toBeNull();
   });
 });
+
+describe("parsePaperListBase isArchived", () => {
+  it("keeps the flag only when the API sends true", () => {
+    expect(
+      parsePaperListBase({ ...baseItem, isArchived: true })?.isArchived
+    ).toBe(true);
+    for (const isArchived of [false, "true", undefined]) {
+      expect(
+        parsePaperListBase({ ...baseItem, isArchived })
+      ).not.toHaveProperty("isArchived");
+    }
+  });
+});
